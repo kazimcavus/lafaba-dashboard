@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<title>Lafaba – Aylık Satış Panosu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Plotly CDN -->
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+:root {
+--radius-lg: 18px;
+--radius-md: 14px;
+
+/* Dark default */
+--bg-main: #020617;
+--bg-gradient-top: #0b1220;
+--bg-gradient-bottom: #020617;
+--text-main: #e5e7eb;
+--text-subtle: #9ca3af;
+--border-subtle: rgba(148, 163, 184, 0.45);
+--card-bg: rgba(15, 23, 42, 0.88);
+--card-gradient: radial-gradient(circle at top left, rgba(30,64,175,0.32) 0, rgba(15,23,42,0.92) 55%);
+--chip-bg: rgba(15,23,42,0.92);
+--chip-border: rgba(148,163,184,0.55);
+--accent: #6366f1;
+--accent-soft: rgba(99,102,241,0.16);
+--accent-strong: rgba(99,102,241,0.65);
+--shadow-soft: 0 24px 80px rgba(15,23,42,0.9);
+--table-row-even: rgba(15,23,42,0.90);
+--table-row-odd: rgba(15,23,42,0.96);
+--table-header-bg: rgba(15,23,42,0.98);
+}
+
+html[data-theme="light"] {
+--bg-main: #f5f5f7;
+--bg-gradient-top: #f9fafb;
+--bg-gradient-bottom: #e5e7eb;
+--text-main: #111827;
+--text-subtle: #6b7280;
+--border-subtle: rgba(148, 163, 184, 0.4);
+--card-bg: rgba(255,255,255,0.9);
+--card-gradient: radial-gradient(circle at top left, rgba(191,219,254,0.6) 0, rgba(255,255,255,0.94) 55%);
+--chip-bg: rgba(255,255,255,0.95);
+--chip-border: rgba(148,163,184,0.55);
+--accent: #4f46e5;
+--accent-soft: rgba(79,70,229,0.12);
+--accent-strong: rgba(79,70,229,0.7);
+--shadow-soft: 0 18px 60px rgba(15,23,42,0.20);
+--table-row-even: #f9fafb;
+--table-row-odd: #f3f4f6;
+--table-header-bg: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+margin: 0;
+padding: 0;
+font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+"Segoe UI", sans-serif;
+background: radial-gradient(circle at top, var(--bg-gradient-top), var(--bg-gradient-bottom));
+color: var(--text-main);
+-webkit-font-smoothing: antialiased;
+}
+
+.page {
+max-width: 1320px;
+margin: 0 auto;
+padding: 24px 16px 40px;
+}
+
+.header {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+gap: 16px;
+align-items: center;
+margin-bottom: 20px;
+}
+
+.title-wrap { min-width: 260px; }
+
+.header-title {
+font-size: 24px;
+font-weight: 700;
+letter-spacing: 0.02em;
+}
+
+.header-subtitle {
+font-size: 13px;
+color: var(--text-subtle);
+margin-top: 4px;
+}
+
+.header-right {
+display: flex;
+align-items: center;
+gap: 12px;
+flex-wrap: wrap;
+justify-content: flex-end;
+}
+
+.theme-toggle {
+border-radius: 999px;
+border: 1px solid var(--chip-border);
+padding: 6px 12px;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+background: var(--chip-bg);
+cursor: pointer;
+font-size: 12px;
+color: var(--text-main);
+box-shadow: 0 12px 30px rgba(15,23,42,0.35);
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+}
+.theme-toggle span.icon { font-size: 16px; }
+
+.upload-box {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+background: var(--chip-bg);
+border-radius: 999px;
+padding: 8px 14px;
+box-shadow: 0 18px 45px rgba(15,23,42,0.55);
+border: 1px solid var(--chip-border);
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+}
+
+.upload-label {
+font-size: 12px;
+font-weight: 600;
+}
+
+.file-input {
+font-size: 12px;
+max-width: 240px;
+color: var(--text-main);
+}
+
+.layout {
+display: grid;
+grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+gap: 16px;
+margin-top: 12px;
+}
+@media (max-width: 960px) {
+.layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.card {
+background: var(--card-gradient);
+border-radius: var(--radius-lg);
+padding: 16px 18px;
+border: 1px solid var(--border-subtle);
+box-shadow: var(--shadow-soft);
+backdrop-filter: blur(22px);
+-webkit-backdrop-filter: blur(22px);
+}
+
+.card-title {
+font-size: 14px;
+font-weight: 600;
+margin-bottom: 6px;
+}
+
+.card-sub {
+font-size: 12px;
+color: var(--text-subtle);
+margin-bottom: 8px;
+}
+
+.controls-group {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-top: 10px;
+}
+
+.form-group {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.form-label {
+font-size: 12px;
+color: var(--text-subtle);
+font-weight: 500;
+}
+
+select {
+border-radius: 999px;
+border: 1px solid var(--border-subtle);
+padding: 6px 10px;
+font-size: 12px;
+outline: none;
+background: var(--chip-bg);
+color: var(--text-main);
+}
+
+select:focus {
+border-color: var(--accent-strong);
+box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.pill {
+display: inline-flex;
+align-items: center;
+padding: 4px 10px;
+border-radius: 999px;
+font-size: 11px;
+background: var(--accent-soft);
+color: var(--accent-strong);
+font-weight: 500;
+border: 1px solid var(--accent-strong);
+margin-top: 10px;
+}
+.pill span {
+margin-left: 6px;
+font-weight: 600;
+font-size: 12px;
+}
+
+.status-text {
+font-size: 12px;
+color: var(--text-subtle);
+margin-top: 10px;
+}
+.status-text strong { color: var(--text-main); }
+
+.usage-box {
+margin-top: 18px;
+padding-top: 10px;
+border-top: 1px dashed var(--border-subtle);
+font-size: 11px;
+color: var(--text-subtle);
+line-height: 1.5;
+}
+.usage-title {
+font-size: 12px;
+font-weight: 600;
+color: var(--text-main);
+margin-bottom: 6px;
+}
+
+.summary-grid {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 10px;
+margin-bottom: 16px;
+}
+@media (max-width: 1100px) {
+.summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+.summary-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.summary-card {
+border-radius: var(--radius-md);
+padding: 10px 12px;
+background: linear-gradient(to bottom right, var(--card-bg), var(--accent-soft));
+border: 1px solid var(--border-subtle);
+}
+
+.summary-label {
+font-size: 11px;
+color: var(--text-subtle);
+margin-bottom: 4px;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+}
+
+.summary-value {
+font-size: 18px;
+font-weight: 700;
+}
+
+.summary-hint {
+font-size: 11px;
+color: var(--text-subtle);
+margin-top: 2px;
+}
+
+/* KPI hint satır yapısı */
+.kpi-line {
+display: block;
+margin-top: 2px;
+}
+.kpi-line-label {
+color: var(--text-subtle);
+}
+.kpi-change {
+font-weight: 600;
+}
+.kpi-change-up { color: #16a34a; }
+.kpi-change-down { color: #dc2626; }
+.kpi-change-flat { color: var(--text-subtle); }
+.kpi-change-icon {
+font-size: 10px;
+margin-right: 3px;
+}
+
+/* Stok adet altındaki YoY badge */
+.yoy-badge {
+font-size: 11px;
+margin-top: 4px;
+display: block;
+}
+.yoy-up {
+color: #16a34a;
+font-weight: 600;
+}
+.yoy-down {
+color: #dc2626;
+font-weight: 600;
+}
+.yoy-flat {
+color: var(--text-subtle);
+font-weight: 500;
+}
+
+/* (eski inline sınıflar dursa da sorun yok) */
+.yoy-inline-up {
+color: #16a34a;
+font-weight: 600;
+}
+.yoy-inline-down {
+color: #dc2626;
+font-weight: 600;
+}
+.yoy-inline-flat {
+color: var(--text-subtle);
+font-weight: 500;
+}
+
+.charts-grid {
+display: grid;
+grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+gap: 12px;
+}
+@media (max-width: 960px) {
+.charts-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.chart-box {
+border-radius: var(--radius-md);
+border: 1px solid var(--border-subtle);
+padding: 10px 10px 6px;
+background: var(--card-bg);
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+}
+
+.chart-title {
+font-size: 13px;
+font-weight: 600;
+margin-bottom: 4px;
+}
+
+.chart-subtitle {
+font-size: 11px;
+color: var(--text-subtle);
+margin-bottom: 4px;
+}
+
+.chart-container {
+width: 100%;
+height: 330px;
+}
+
+.muted {
+font-size: 11px;
+color: var(--text-subtle);
+margin-top: 4px;
+}
+
+.table-wrapper {
+margin-top: 14px;
+border-radius: var(--radius-md);
+border: 1px solid var(--border-subtle);
+overflow: auto;
+max-height: 320px;
+background: var(--card-bg);
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+}
+
+table {
+width: 100%;
+border-collapse: collapse;
+font-size: 11px;
+min-width: 700px;
+}
+
+thead {
+background: var(--table-header-bg);
+position: sticky;
+top: 0;
+z-index: 2;
+}
+
+th, td {
+padding: 6px 8px;
+border-bottom: 1px solid rgba(31, 41, 55, 0.4);
+text-align: right;
+white-space: nowrap;
+}
+
+th {
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.04em;
+font-size: 10px;
+}
+
+td:first-child, th:first-child {
+text-align: left;
+position: sticky;
+left: 0;
+background: var(--table-header-bg);
+}
+
+tbody tr:nth-child(even) { background: var(--table-row-even); }
+tbody tr:nth-child(odd) { background: var(--table-row-odd); }
+
+.table-footer {
+font-size: 11px;
+color: var(--text-subtle);
+padding: 6px 4px;
+}
+
+code {
+font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+"Liberation Mono", "Courier New", monospace;
+font-size: 11px;
+}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="header">
+<div class="title-wrap">
+<div class="header-title">Lafaba – Aylık Satış Panosu</div>
+<div class="header-subtitle">
+Aylık satış, iade ve stok verilerini CSV yükleyerek incele. Ay bazında YoY & yıllık karşılaştırmalar dahil.
+</div>
+</div>
+<div class="header-right">
+<button id="themeToggle" class="theme-toggle" type="button">
+<span class="icon">🌞</span>
+<span class="label">Açık tema</span>
+</button>
+<div class="upload-box">
+<div class="upload-label">CSV dosyası yükle</div>
+<input id="fileInput" class="file-input" type="file" accept=".csv,text/csv">
+</div>
+</div>
+</div>
+<div class="layout">
+<!-- SOL -->
+<div class="card">
+<div class="card-title">Filtreler & Veri Kaynağı</div>
+<div class="card-sub">
+Yıl, ay, ürün grubu ve metrik seçerek panoyu filtreleyebilirsin.
+</div>
+
+<div class="controls-group">
+    <div class="form-group">
+      <div class="form-label">Yıl filtresi</div>
+      <select id="yearSelect">
+        <option value="ALL">Tüm yıllar</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Ay filtresi</div>
+      <select id="monthSelect">
+        <option value="ALL">Tüm aylar</option>
+        <option value="1">Ocak</option>
+        <option value="2">Şubat</option>
+        <option value="3">Mart</option>
+        <option value="4">Nisan</option>
+        <option value="5">Mayıs</option>
+        <option value="6">Haziran</option>
+        <option value="7">Temmuz</option>
+        <option value="8">Ağustos</option>
+        <option value="9">Eylül</option>
+        <option value="10">Ekim</option>
+        <option value="11">Kasım</option>
+        <option value="12">Aralık</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Ürün grubu</div>
+      <select id="segmentSelect">
+        <option value="abiye">Abiye</option>
+        <option value="other">Abiye hariç</option>
+        <option value="total">Tümü (Abiye + Abiye hariç)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Metrik</div>
+      <select id="metricSelect">
+        <option value="netSales">Net satış adet</option>
+        <option value="totalSales">Brüt satış adet</option>
+        <option value="refundCount">İade adet</option>
+        <option value="refundRate">İade oranı (%)</option>
+        <option value="stockQty">Stok adet</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Bölge (satış adet metrikleri için)</div>
+      <select id="regionSelect">
+        <option value="total">Toplam (TR+EU)</option>
+        <option value="TR">Sadece TR</option>
+        <option value="EU">Sadece EU</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="status-text" id="statusText">
+    Henüz CSV yüklenmedi. Sağ üstten herhangi bir <strong>.csv</strong> dosyasını seç.
+  </div>
+
+  <div class="pill">
+    İpucu
+    <span>?</span>
+  </div>
+  <div class="card-sub" style="margin-top:6px;">
+    Veriler sadece bu tarayıcı sekmesinde işlenir; sunucuya veya üçüncü taraflara gönderilmez.
+  </div>
+
+  <div class="usage-box">
+    <div class="usage-title">Bu rapor neyi gösteriyor?</div>
+    <p>• Üstteki kartlar seçili dönem için net satış adetini ve ortalama iade oranını, en güncel ay için stok adet ve stok değerini gösterir.</p>
+    <p>• Sağdaki grafikler metriklerin ay bazında trendini ve yıllık toplam net satışları karşılaştırır.</p>
+    <p>• “Ürün grubu”ndan <strong>Abiye / Abiye hariç / Tümü</strong> seçerek satış, iade ve stokları ayrı ayrı izleyebilirsin.</p>
+    <p>• Yıl / ay filtresiyle dönem seçip; kartlardaki açıklamalardan geçen yılın aynı ayına ve önceki yıla göre değişimi okuyabilirsin.</p>
+  </div>
+</div>
+
+<!-- SAĞ -->
+<div class="card">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-label">Seçili aralık – Net satış</div>
+      <div class="summary-value" id="kpiNetAbiye">-</div>
+      <div class="summary-hint" id="kpiNetAbiyeHint"></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Seçili aralık – Ortalama iade oranı</div>
+      <div class="summary-value" id="kpiIadeOran">-</div>
+      <div class="summary-hint" id="kpiIadeOranHint"></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Son ay – Stok değer</div>
+      <div class="summary-value" id="kpiStokDeger">-</div>
+      <div class="summary-hint" id="kpiStokDegerHint"></div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Son ay – Stok adet</div>
+      <div class="summary-value" id="kpiStokAdet">-</div>
+      <div class="summary-hint" id="kpiStokAdetHint"></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-box">
+      <div class="chart-title">Aylık trend – Seçili metrik</div>
+      <div class="chart-subtitle" id="timeSeriesSubtitle">
+        CSV yüklendiğinde burada zamana göre trend grafiği göreceksin.
+      </div>
+      <div id="timeSeriesChart" class="chart-container"></div>
+      <div class="muted" id="timeSeriesInfo"></div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">Yıllık net satış karşılaştırması</div>
+      <div class="chart-subtitle">
+        Her yılın toplam <strong>NET SATIŞ ADET</strong> değeri.
+      </div>
+      <div id="yearlyChart" class="chart-container"></div>
+      <div class="muted" id="yearlyInfo"></div>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+      <tr>
+        <th>Tarih</th>
+        <th>Tümü satış toplam</th>
+        <th>Net tümü satış</th>
+        <th>TR tümü</th>
+        <th>EU tümü</th>
+        <th>Tümü iade adet</th>
+        <th>Tümü iade oranı (%)</th>
+        <th>Stok adet tümü</th>
+        <th>Stok değer tümü (TRY)</th>
+      </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    Yalnızca ilk <strong>20</strong> satır gösterilir (seçili yıl/ay filtresine göre).
+  </div>
+</div>
+</div>
+</div>
+<script>
+const themeToggleBtn = document.getElementById("themeToggle");
+function applyTheme(theme) {
+document.documentElement.setAttribute("data-theme", theme);
+const icon = themeToggleBtn.querySelector(".icon");
+const label = themeToggleBtn.querySelector(".label");
+if (theme === "light") {
+icon.textContent = "🌞";
+label.textContent = "Açık tema";
+} else {
+icon.textContent = "🌙";
+label.textContent = "Koyu tema";
+}
+}
+const savedTheme = localStorage.getItem("dashboardTheme") || "light";
+applyTheme(savedTheme);
+
+themeToggleBtn.addEventListener("click", () => {
+const current = document.documentElement.getAttribute("data-theme") === "dark"
+? "light" : "dark";
+localStorage.setItem("dashboardTheme", current);
+applyTheme(current);
+renderAll();
+});
+
+function getPlotColors() {
+const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+return {
+paper: "rgba(0,0,0,0)",
+plot: isDark ? "rgba(15,23,42,0.9)" : "rgba(243,244,246,0.96)",
+font: isDark ? "#e5e7eb" : "#111827",
+grid: isDark ? "rgba(55,65,81,0.6)" : "rgba(209,213,219,0.7)"
+};
+}
+
+const monthMap = {
+"Ocak": 1, "Şubat": 2, "Mart": 3, "Nisan": 4, "Mayıs": 5, "Haziran": 6,
+"Temmuz": 7, "Ağustos": 8, "Eylül": 9, "Ekim": 10, "Kasım": 11, "Aralık": 12
+};
+const monthReverse = Object.fromEntries(
+Object.entries(monthMap).map(([k, v]) => [v, k])
+);
+
+function parseTurkishNumber(str) {
+if (str === null || str === undefined) return null;
+let v = String(str).trim();
+if (v === "" || v === "-") return null;
+
+v = v.replace(/"/g, "");
+v = v.replace(/TRY/gi, "");
+v = v.replace(/\s+/g, "");
+
+v = v.replace(/\./g, "");
+v = v.replace(/,/g, ".");
+
+const n = parseFloat(v);
+if (isNaN(n)) return null;
+return n;
+}
+
+function formatNumber(n) {
+if (n === null || n === undefined || isNaN(n)) return "-";
+return n.toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+}
+function formatSignedNumber(n) {
+if (n === null || n === undefined || isNaN(n) || n === 0) return "0";
+const sign = n > 0 ? "+" : "−";
+const abs = Math.abs(n);
+return sign + abs.toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+}
+function formatCurrency(n) {
+if (n === null || n === undefined || isNaN(n)) return "-";
+return n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " ₺";
+}
+
+function parseTarih(tarihStr) {
+if (!tarihStr) return null;
+const parts = tarihStr.trim().split(/\s+/);
+if (parts.length < 2) return null;
+const monthName = parts[0];
+const year = parseInt(parts[1], 10);
+const month = monthMap[monthName] || null;
+if (!year || !month) return null;
+return { year, month };
+}
+
+function getSegmentPrefix(segment) {
+if (segment === "other") return "other";
+if (segment === "total") return "total";
+return "abiye";
+}
+function getSegmentLabel(segment) {
+if (segment === "other") return "Abiye hariç";
+if (segment === "total") return "Tümü";
+return "Abiye";
+}
+
+let rows = [];
+let years = [];
+let loadedFileName = null;
+
+const fileInput = document.getElementById("fileInput");
+const yearSelect = document.getElementById("yearSelect");
+const monthSelect = document.getElementById("monthSelect");
+const metricSelect = document.getElementById("metricSelect");
+const regionSelect = document.getElementById("regionSelect");
+const segmentSelect = document.getElementById("segmentSelect");
+const statusText = document.getElementById("statusText");
+
+const kpiNetAbiye = document.getElementById("kpiNetAbiye");
+const kpiNetAbiyeHint = document.getElementById("kpiNetAbiyeHint");
+const kpiIadeOran = document.getElementById("kpiIadeOran");
+const kpiIadeOranHint = document.getElementById("kpiIadeOranHint");
+const kpiStokDeger = document.getElementById("kpiStokDeger");
+const kpiStokDegerHint = document.getElementById("kpiStokDegerHint");
+const kpiStokAdet = document.getElementById("kpiStokAdet");
+const kpiStokAdetHint = document.getElementById("kpiStokAdetHint");
+
+const timeSeriesSubtitle = document.getElementById("timeSeriesSubtitle");
+const timeSeriesInfo = document.getElementById("timeSeriesInfo");
+const yearlyInfo = document.getElementById("yearlyInfo");
+const tableBody = document.getElementById("tableBody");
+const tableHeadCells = document.querySelectorAll("thead th");
+
+fileInput.addEventListener("change", handleFileUpload);
+yearSelect.addEventListener("change", renderAll);
+monthSelect.addEventListener("change", renderAll);
+metricSelect.addEventListener("change", renderAll);
+regionSelect.addEventListener("change", renderAll);
+segmentSelect.addEventListener("change", renderAll);
+
+function handleFileUpload(e) {
+const file = e.target.files[0];
+if (!file) return;
+loadedFileName = file.name;
+const reader = new FileReader();
+reader.onload = (ev) => {
+const text = ev.target.result;
+parseCSV(text);
+};
+reader.readAsText(file, "UTF-8");
+}
+
+function detectDelimiter(headerLine) {
+const semicolons = (headerLine.match(/;/g) || []).length;
+const commas = (headerLine.match(/,/g) || []).length;
+return semicolons > commas ? ";" : ",";
+}
+
+// tırnaklı CSV satırını güvenli parçala
+function splitCSVLine(line, delimiter) {
+const result = [];
+let current = "";
+let inQuotes = false;
+
+for (let i = 0; i < line.length; i++) {
+const ch = line[i];
+
+if (ch === '"') {
+  if (inQuotes && line[i + 1] === '"') {
+    current += '"';
+    i++;
+  } else {
+    inQuotes = !inQuotes;
+  }
+} else if (ch === delimiter && !inQuotes) {
+  result.push(current);
+  current = "";
+} else {
+  current += ch;
+}
+}
+result.push(current);
+return result;
+}
+
+function normalizeHeader(h) {
+return String(h)
+  .normalize("NFKC")
+  .replace(/\s+/g, " ")
+  .trim()
+  .toUpperCase();
+}
+
+function parseCSV(text) {
+const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+if (lines.length < 2) {
+statusText.textContent = "CSV içinde veri bulunamadı.";
+return;
+}
+
+const headerLine = lines[0];
+const delimiter = detectDelimiter(headerLine);
+const headerParts = splitCSVLine(headerLine, delimiter);
+const headers = headerParts.map(h => h.trim());
+
+const idxNorm = {};
+headers.forEach((h, i) => {
+idxNorm[normalizeHeader(h)] = i;
+});
+
+rows = [];
+for (let i = 1; i < lines.length; i++) {
+const parts = splitCSVLine(lines[i], delimiter);
+if (parts.length === 1 && parts[0].trim() === "") continue;
+
+function get(h) {
+  const key = normalizeHeader(h);
+  const colIndex = idxNorm[key];
+  return colIndex !== undefined ? (parts[colIndex] || "").trim() : "";
+}
+
+const tarihStr = get("TARİH");
+if (!tarihStr) continue;
+const dt = parseTarih(tarihStr);
+if (!dt) continue;
+
+const year = dt.year;
+const month = dt.month;
+
+// Abiye
+const abiyeTotalSales = parseTurkishNumber(get("ABİYE SATIŞ ADET TOPLAM"));
+const abiyeTrSales = parseTurkishNumber(get("TR ABİYE SATIŞ ADET"));
+const abiyeEuSales = parseTurkishNumber(get("EU ABİYE SATIŞ ADET"));
+const abiyeRefundCount = parseTurkishNumber(get("ABİYE İADE ADET"));
+const abiyeRefundRate = parseTurkishNumber(get("ABİYE İADE ORANI"));
+const abiyeTrNet = parseTurkishNumber(get("TR NET ABİYE SATIŞ ADET"));
+const abiyeNet = parseTurkishNumber(get("NET ABİYE SATIŞ ADET"));
+const abiyeStockValue = parseTurkishNumber(get("STOK DEĞER ABİYE"));
+const abiyeStockQty = parseTurkishNumber(get("STOK ADET ABİYE"));
+
+// Abiye hariç
+const otherTotalSales = parseTurkishNumber(get("ABİYE HARİÇ SATIŞ ADET TOPLAM"));
+const otherTrSales = parseTurkishNumber(get("TR ABİYE HARİÇ SATIŞ ADET"));
+const otherEuSales = parseTurkishNumber(get("EU ABİYE HARİÇ SATIŞ ADET"));
+const otherRefundCount = parseTurkishNumber(get("ABİYE HARİÇ İADE ADET"));
+const otherRefundRate = parseTurkishNumber(get("ABİYE HARİÇ İADE ORANI"));
+const otherTrNet = parseTurkishNumber(get("TR NET ABİYE HARİÇ SATIŞ ADET"));
+const otherNet = parseTurkishNumber(get("NET ABİYE HARİÇ SATIŞ ADET"));
+const otherStockValue = parseTurkishNumber(get("STOK DEĞER ABİYE HARİÇ"));
+const otherStockQty = parseTurkishNumber(get("STOK ADET ABİYE HARİÇ"));
+
+// Tümü
+let totalTotalSales = parseTurkishNumber(get("SATIŞ ADET TOPLAM"));
+let totalTrSales = parseTurkishNumber(get("TR SATIŞ ADET"));
+let totalEuSales = parseTurkishNumber(get("EU SATIŞ ADET"));
+let totalRefundCount = parseTurkishNumber(get("İADE ADET"));
+let totalRefundRate = parseTurkishNumber(get("İADE ORANI"));
+let totalTrNet = parseTurkishNumber(get("TR NET SATIŞ ADET"));
+let totalNet = parseTurkishNumber(get("NET SATIŞ ADET"));
+let totalStockValue = parseTurkishNumber(get("STOK DEĞER"));
+let totalStockQty = parseTurkishNumber(get("STOK ADET"));
+
+function safeSum(a, b) {
+  if (a == null && b == null) return null;
+  return (a || 0) + (b || 0);
+}
+if (totalTotalSales == null) totalTotalSales = safeSum(abiyeTotalSales, otherTotalSales);
+if (totalTrSales == null) totalTrSales = safeSum(abiyeTrSales, otherTrSales);
+if (totalEuSales == null) totalEuSales = safeSum(abiyeEuSales, otherEuSales);
+if (totalRefundCount == null) totalRefundCount = safeSum(abiyeRefundCount, otherRefundCount);
+if (totalTrNet == null) totalTrNet = safeSum(abiyeTrNet, otherTrNet);
+if (totalNet == null) totalNet = safeSum(abiyeNet, otherNet);
+if (totalStockValue == null) totalStockValue = safeSum(abiyeStockValue, otherStockValue);
+if (totalStockQty == null) totalStockQty = safeSum(abiyeStockQty, otherStockQty);
+
+if (totalRefundRate == null &&
+  totalRefundCount != null &&
+  totalTotalSales != null &&
+  totalTotalSales !== 0) {
+  totalRefundRate = (totalRefundCount / totalTotalSales) * 100;
+}
+
+const row = {
+  tarihStr: tarihStr.trim(),
+  year,
+  month,
+
+  // Abiye
+  abiyeTotalSales,
+  abiyeTrSales,
+  abiyeEuSales,
+  abiyeRefundCount,
+  abiyeRefundRate,
+  abiyeTrNet,
+  abiyeNet,
+  abiyeStockQty,
+  abiyeStockValue,
+
+  // Abiye hariç
+  otherTotalSales,
+  otherTrSales,
+  otherEuSales,
+  otherRefundCount,
+  otherRefundRate,
+  otherTrNet,
+  otherNet,
+  otherStockQty,
+  otherStockValue,
+
+  // Tümü
+  totalTotalSales,
+  totalTrSales,
+  totalEuSales,
+  totalRefundCount,
+  totalRefundRate,
+  totalTrNet,
+  totalNet,
+  totalStockQty,
+  totalStockValue
+};
+
+rows.push(row);
+}
+
+rows.sort((a, b) => {
+if (a.year !== b.year) return a.year - b.year;
+return a.month - b.month;
+});
+
+years = Array.from(new Set(rows.map(r => r.year))).sort((a, b) => a - b);
+populateYearSelect();
+
+const filePart = loadedFileName ? `<strong>${loadedFileName}</strong>` : "<strong>CSV</strong>";
+statusText.innerHTML =
+`Veri kaynağı: ${filePart}<br>` +
+`<strong>${rows.length}</strong> satır okundu. Ayracı: <code>${delimiter}</code>.`;
+
+renderAll();
+}
+
+function populateYearSelect() {
+yearSelect.innerHTML = "";
+const allOpt = document.createElement("option");
+allOpt.value = "ALL";
+allOpt.textContent = "Tüm yıllar";
+yearSelect.appendChild(allOpt);
+
+years.forEach(y => {
+const opt = document.createElement("option");
+opt.value = String(y);
+opt.textContent = String(y);
+yearSelect.appendChild(opt);
+});
+
+yearSelect.value = "ALL";
+monthSelect.value = "ALL";
+}
+
+function getFilteredRows() {
+if (!rows || rows.length === 0) return [];
+let result = rows.slice();
+
+const yearVal = yearSelect.value;
+const monthVal = monthSelect.value;
+
+if (yearVal !== "ALL") {
+const y = parseInt(yearVal, 10);
+result = result.filter(r => r.year === y);
+}
+if (monthVal !== "ALL") {
+const m = parseInt(monthVal, 10);
+result = result.filter(r => r.month === m);
+}
+return result;
+}
+
+function getMetricValue(row, metricKey, regionKey, segment) {
+if (!row) return null;
+const prefix = getSegmentPrefix(segment);
+
+const totalKey = prefix + "TotalSales";
+const trKey = prefix + "TrSales";
+const euKey = prefix + "EuSales";
+const netKey = prefix + "Net";
+const trNetKey = prefix + "TrNet";
+const refundCountKey = prefix + "RefundCount";
+const refundRateKey = prefix + "RefundRate";
+const stockQtyKey = prefix + "StockQty";
+
+if (metricKey === "stockQty") return row[stockQtyKey];
+if (metricKey === "refundCount") return row[refundCountKey];
+if (metricKey === "refundRate") return row[refundRateKey];
+
+if (metricKey === "netSales") {
+if (regionKey === "TR") return row[trNetKey];
+if (regionKey === "EU") {
+  const net = row[netKey];
+  const trNet = row[trNetKey];
+  if (net == null || trNet == null) return null;
+  return net - trNet;
+}
+return row[netKey];
+}
+
+if (metricKey === "totalSales") {
+if (regionKey === "TR") return row[trKey];
+if (regionKey === "EU") return row[euKey];
+return row[totalKey];
+}
+
+return null;
+}
+
+function rangeLabelText() {
+const y = yearSelect.value;
+const m = monthSelect.value;
+if (y === "ALL" && m === "ALL") return "Tüm dönem";
+if (y !== "ALL" && m === "ALL") return y + " yılı";
+if (y === "ALL" && m !== "ALL") {
+const mm = parseInt(m, 10);
+return (monthReverse[mm] || "") + " ayı (tüm yıllar)";
+}
+const mm = parseInt(m, 10);
+return (monthReverse[mm] || "") + " " + y;
+}
+
+function renderAll() {
+if (!rows || rows.length === 0) {
+kpiNetAbiye.textContent = "-";
+kpiNetAbiyeHint.innerHTML = "";
+kpiIadeOran.textContent = "-";
+kpiIadeOranHint.innerHTML = "";
+kpiStokDeger.textContent = "-";
+kpiStokDegerHint.innerHTML = "";
+kpiStokAdet.textContent = "-";
+kpiStokAdetHint.innerHTML = "";
+Plotly.purge("timeSeriesChart");
+Plotly.purge("yearlyChart");
+timeSeriesSubtitle.textContent =
+"CSV yüklendiğinde burada zamana göre trend grafiği göreceksin.";
+timeSeriesInfo.textContent = "";
+yearlyInfo.textContent = "";
+tableBody.innerHTML = "";
+return;
+}
+
+const filtered = getFilteredRows();
+renderKPIs(filtered);
+renderTimeSeries(filtered);
+renderYearlyChart();
+renderTable(filtered);
+}
+
+// KPI kartlarındaki değişim satırı (ikon + renk)
+function buildChangeHTML(prefixText, diffText, diffVal) {
+if (diffVal === null || diffVal === undefined || isNaN(diffVal)) return "";
+let cls = "kpi-change-flat";
+let icon = "●";
+if (diffVal > 0) {
+cls = "kpi-change-up";
+icon = "▲";
+} else if (diffVal < 0) {
+cls = "kpi-change-down";
+icon = "▼";
+}
+return `<span class="kpi-line"><span class="kpi-line-label">${prefixText} </span><span class="kpi-change ${cls}"><span class="kpi-change-icon">${icon}</span>${diffText}</span></span>`;
+}
+
+function renderKPIs(filtered) {
+const segment = segmentSelect.value;
+const segmentLabel = getSegmentLabel(segment);
+const regionKey = "total";
+const prefix = getSegmentPrefix(segment);
+
+// YoY / MoM temel dizi
+const baseRows = (filtered && filtered.length > 0) ? filtered.slice() : rows.slice();
+baseRows.sort((a, b) => (a.year !== b.year ? a.year - b.year : a.month - b.month));
+const last = baseRows[baseRows.length - 1];
+const prev = baseRows.length > 1 ? baseRows[baseRows.length - 2] : null;
+
+// 1) Net satış – seçili aralık toplamı
+let sumNet = 0;
+let countNet = 0;
+let sumIadeOran = 0;
+let countIade = 0;
+
+filtered.forEach(r => {
+const vNet = getMetricValue(r, "netSales", regionKey, segment);
+if (vNet !== null && !isNaN(vNet)) {
+sumNet += vNet;
+countNet++;
+}
+const rate = r[prefix + "RefundRate"];
+if (rate !== null && !isNaN(rate)) {
+sumIadeOran += rate;
+countIade++;
+}
+});
+
+kpiNetAbiye.textContent = formatNumber(sumNet);
+
+let netHint = `<span class="kpi-line kpi-line-label">${rangeLabelText()} için toplam NET SATIŞ ADET (${segmentLabel}).</span>`;
+if (last) {
+const targetNet = getMetricValue(last, "netSales", regionKey, segment);
+if (targetNet != null && !isNaN(targetNet)) {
+  if (prev) {
+    const prevNet = getMetricValue(prev, "netSales", regionKey, segment);
+    if (prevNet != null && !isNaN(prevNet) && prevNet !== 0) {
+      const diff = targetNet - prevNet;
+      const perc = (diff / prevNet) * 100;
+      const diffText = `${formatSignedNumber(diff)} adet (${perc.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+      netHint += buildChangeHTML("Önceki aya göre", diffText, diff);
+    }
+  }
+  const prevYearRowNet = rows.find(r => r.year === last.year - 1 && r.month === last.month);
+  if (prevYearRowNet) {
+    const prevYearNet = getMetricValue(prevYearRowNet, "netSales", regionKey, segment);
+    if (prevYearNet != null && !isNaN(prevYearNet) && prevYearNet !== 0) {
+      const diffY = targetNet - prevYearNet;
+      const percY = (diffY / prevYearNet) * 100;
+      const diffYText = `${formatSignedNumber(diffY)} adet (${percY.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+      netHint += buildChangeHTML("Geçen yılın aynı ayına göre", diffYText, diffY);
+    }
+  }
+}
+}
+kpiNetAbiyeHint.innerHTML = netHint;
+
+// 2) Ortalama iade oranı
+const avgIade = countIade > 0 ? sumIadeOran / countIade : null;
+kpiIadeOran.textContent =
+avgIade === null ? "-" :
+avgIade.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " %";
+
+let iadeHint = `<span class="kpi-line kpi-line-label">${rangeLabelText()} için basit ortalama İADE ORANI (${segmentLabel}).</span>`;
+if (last) {
+const targetRate = last[prefix + "RefundRate"];
+if (targetRate != null && !isNaN(targetRate)) {
+  if (prev) {
+    const prevRate = prev[prefix + "RefundRate"];
+    if (prevRate != null && !isNaN(prevRate) && prevRate !== 0) {
+      const diff = targetRate - prevRate;
+      const perc = (diff / prevRate) * 100;
+      const absPuan = Math.abs(diff).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+      const sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+      const diffText = `${sign}${absPuan} puan (${perc.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+      iadeHint += buildChangeHTML("Önceki aya göre", diffText, diff);
+    }
+  }
+  const prevYearRowRate = rows.find(r => r.year === last.year - 1 && r.month === last.month);
+  if (prevYearRowRate) {
+    const prevYearRate = prevYearRowRate[prefix + "RefundRate"];
+    if (prevYearRate != null && !isNaN(prevYearRate) && prevYearRate !== 0) {
+      const diffY = targetRate - prevYearRate;
+      const percY = (diffY / prevYearRate) * 100;
+      const absY = Math.abs(diffY).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+      const signY = diffY > 0 ? "+" : diffY < 0 ? "−" : "";
+      const diffYText = `${signY}${absY} puan (${percY.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+      iadeHint += buildChangeHTML("Geçen yılın aynı ayına göre", diffYText, diffY);
+    }
+  }
+}
+}
+kpiIadeOranHint.innerHTML = iadeHint;
+
+// 3) Stok değer & adet – son ay
+const lastStockValue = last ? last[prefix + "StockValue"] : null;
+const lastStockQty = last ? last[prefix + "StockQty"] : null;
+
+kpiStokDeger.textContent = formatCurrency(lastStockValue);
+kpiStokAdet.textContent = formatNumber(lastStockQty);
+
+if (last) {
+const prevStockValue = prev ? prev[prefix + "StockValue"] : null;
+const prevStockQty = prev ? prev[prefix + "StockQty"] : null;
+
+let stokDegerHint = `<span class="kpi-line kpi-line-label">${last.tarihStr} sonu ${segmentLabel.toLowerCase()} stok değeri.</span>`;
+if (prevStockValue != null && !isNaN(prevStockValue) && prevStockValue !== 0 && lastStockValue != null && !isNaN(lastStockValue)) {
+  const diffVal = lastStockValue - prevStockValue;
+  const percVal = (diffVal / prevStockValue) * 100;
+  const diffText = `${formatSignedNumber(diffVal)} ₺ (${percVal.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+  stokDegerHint += buildChangeHTML("Önceki aya göre", diffText, diffVal);
+}
+const prevYearRowVal = rows.find(r => r.year === last.year - 1 && r.month === last.month);
+if (prevYearRowVal) {
+  const prevYearVal = prevYearRowVal[prefix + "StockValue"];
+  if (prevYearVal != null && !isNaN(prevYearVal) && prevYearVal !== 0 && lastStockValue != null && !isNaN(lastStockValue)) {
+    const diffYVal = lastStockValue - prevYearVal;
+    const percYVal = (diffYVal / prevYearVal) * 100;
+    const diffYText = `${formatSignedNumber(diffYVal)} ₺ (${percYVal.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+    stokDegerHint += buildChangeHTML("Geçen yılın aynı ayına göre", diffYText, diffYVal);
+  }
+}
+kpiStokDegerHint.innerHTML = stokDegerHint;
+
+let stokAdetHint = `<span class="kpi-line kpi-line-label">${last.tarihStr} sonu ${segmentLabel.toLowerCase()} stok adedi.</span>`;
+if (prevStockQty != null && !isNaN(prevStockQty) && prevStockQty !== 0 && lastStockQty != null && !isNaN(lastStockQty)) {
+  const diffQty = lastStockQty - prevStockQty;
+  const percQty = (diffQty / prevStockQty) * 100;
+  const diffText = `${formatSignedNumber(diffQty)} adet (${percQty.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+  stokAdetHint += buildChangeHTML("Önceki aya göre", diffText, diffQty);
+}
+const prevYearRowQty = rows.find(r => r.year === last.year - 1 && r.month === last.month);
+if (prevYearRowQty) {
+  const prevYearQty = prevYearRowQty[prefix + "StockQty"];
+  if (prevYearQty != null && !isNaN(prevYearQty) && prevYearQty !== 0 && lastStockQty != null && !isNaN(lastStockQty)) {
+    const diffYQty = lastStockQty - prevYearQty;
+    const percYQty = (diffYQty / prevYearQty) * 100;
+    const diffYText = `${formatSignedNumber(diffYQty)} adet (${percYQty.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} %)`;
+    stokAdetHint += buildChangeHTML("Geçen yılın aynı ayına göre", diffYText, diffYQty);
+  }
+}
+kpiStokAdetHint.innerHTML = stokAdetHint;
+} else {
+kpiStokDegerHint.innerHTML = "";
+kpiStokAdetHint.innerHTML = "";
+}
+}
+
+function renderTimeSeries(filtered) {
+const metricKey = metricSelect.value;
+const segment = segmentSelect.value;
+
+const regionKey = (metricKey === "netSales" || metricKey === "totalSales")
+? regionSelect.value
+: "total";
+
+const labelMap = {
+netSales: "NET SATIŞ ADET",
+totalSales: "SATIŞ ADET TOPLAM",
+refundCount: "İADE ADET",
+refundRate: "İADE ORANI (%)",
+stockQty: "STOK ADET"
+};
+let label = labelMap[metricKey] || metricKey;
+const segLabel = getSegmentLabel(segment);
+
+if (metricKey === "netSales" || metricKey === "totalSales") {
+if (regionKey === "TR") label += " – TR";
+else if (regionKey === "EU") label += " – EU";
+else label += " – Toplam";
+}
+label += " (" + segLabel + ")";
+
+timeSeriesSubtitle.textContent = label + " zaman serisi.";
+
+const x = [];
+const y = [];
+filtered.forEach(r => {
+const v = getMetricValue(r, metricKey, regionKey, segment);
+if (v === null || isNaN(v)) return;
+x.push(r.tarihStr);
+y.push(v);
+});
+
+if (x.length === 0) {
+Plotly.purge("timeSeriesChart");
+timeSeriesInfo.textContent =
+"Seçili metrik/bölge için geçerli veri bulunamadı.";
+return;
+}
+
+const colors = getPlotColors();
+
+const hoverFormat = (metricKey === "refundRate")
+? "%{y:.1f} %"
+: "%{y:.1f}";
+
+const trace = {
+x,
+y,
+type: "scatter",
+mode: "lines+markers",
+hovertemplate: "%{x}<br>" + label + ": " + hoverFormat + "<extra></extra>"
+};
+
+const layout = {
+margin: { t: 20, r: 10, b: 60, l: 60 },
+paper_bgcolor: colors.paper,
+plot_bgcolor: colors.plot,
+font: { color: colors.font },
+xaxis: {
+title: "Ay",
+tickangle: -45,
+gridcolor: colors.grid
+},
+yaxis: {
+title: label,
+gridcolor: colors.grid
+},
+hovermode: "x unified"
+};
+
+Plotly.newPlot("timeSeriesChart", [trace], layout, { responsive: true });
+
+const infoText =
+"Gösterilen dönem: " + rangeLabelText() +
+". Nokta sayısı: " + x.length + ".";
+timeSeriesInfo.textContent = infoText;
+}
+
+function renderYearlyChart() {
+if (!rows || rows.length === 0) {
+Plotly.purge("yearlyChart");
+yearlyInfo.textContent = "";
+return;
+}
+
+const segment = segmentSelect.value;
+
+const totals = {};
+rows.forEach(r => {
+const v = getMetricValue(r, "netSales", "total", segment);
+if (v === null || isNaN(v)) return;
+totals[r.year] = (totals[r.year] || 0) + v;
+});
+
+const yearsArr = Object.keys(totals).map(y => parseInt(y, 10)).sort((a, b) => a - b);
+const values = yearsArr.map(y => totals[y]);
+
+const colors = getPlotColors();
+
+const segLabel = getSegmentLabel(segment);
+const label = "NET SATIŞ ADET (" + segLabel + ")";
+
+const trace = {
+x: yearsArr.map(String),
+y: values,
+type: "bar",
+hovertemplate: "%{x} – Toplam net satış: %{y:.0f}<extra></extra>"
+};
+
+const layout = {
+margin: { t: 20, r: 10, b: 40, l: 60 },
+paper_bgcolor: colors.paper,
+plot_bgcolor: colors.plot,
+font: { color: colors.font },
+xaxis: {
+title: "Yıl",
+gridcolor: colors.grid
+},
+yaxis: {
+title: label,
+gridcolor: colors.grid
+}
+};
+
+Plotly.newPlot("yearlyChart", [trace], layout, { responsive: true });
+
+if (yearsArr.length < 2) {
+yearlyInfo.textContent = "Yıllık karşılaştırma için en az 2 yıl veri gerekir.";
+return;
+}
+
+const selectedYearVal = yearSelect.value;
+let lastYear, prevYear;
+
+if (selectedYearVal === "ALL") {
+lastYear = yearsArr[yearsArr.length - 1];
+prevYear = yearsArr[yearsArr.length - 2];
+} else {
+lastYear = parseInt(selectedYearVal, 10);
+const candidates = yearsArr.filter(y => y < lastYear);
+if (candidates.length === 0) {
+  yearlyInfo.textContent =
+  selectedYearVal + " yılı için önceki yıl verisi bulunamadı.";
+  return;
+}
+prevYear = candidates[candidates.length - 1];
+}
+
+const lastVal = totals[lastYear];
+const prevVal = totals[prevYear];
+const diff = lastVal - prevVal;
+const perc = prevVal !== 0 ? (diff / prevVal) * 100 : null;
+
+let text = lastYear + " vs " + prevYear + " net satış (" + segLabel + "): ";
+if (diff > 0) {
+text += "+" + formatNumber(diff) + " adet";
+if (perc !== null) {
+  text += " (+" + perc.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " %).";
+}
+} else if (diff < 0) {
+text += formatNumber(diff) + " adet";
+if (perc !== null) {
+  text += " (" + perc.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " %).";
+}
+} else {
+text += "değişim yok.";
+}
+yearlyInfo.textContent = text;
+}
+
+function renderTable(filtered) {
+tableBody.innerHTML = "";
+if (!filtered || filtered.length === 0) return;
+
+const segment = segmentSelect.value;
+const segLabel = getSegmentLabel(segment);
+const prefix = getSegmentPrefix(segment);
+
+if (tableHeadCells.length >= 9) {
+tableHeadCells[1].textContent = segLabel + " satış toplam";
+tableHeadCells[2].textContent = "Net " + segLabel.toLowerCase() + " satış";
+tableHeadCells[3].textContent = "TR " + segLabel;
+tableHeadCells[4].textContent = "EU " + segLabel;
+tableHeadCells[5].textContent = segLabel + " iade adet";
+tableHeadCells[6].textContent = segLabel + " iade oranı (%)";
+tableHeadCells[7].textContent = "Stok adet " + segLabel.toLowerCase();
+tableHeadCells[8].textContent = "Stok değer " + segLabel.toLowerCase() + " (TRY)";
+}
+
+const maxRows = 20;
+const sliced = filtered.slice(0, maxRows);
+
+sliced.forEach(r => {
+const tr = document.createElement("tr");
+
+function cell(text, alignRight = true) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (!alignRight) td.style.textAlign = "left";
+  tr.appendChild(td);
+}
+
+cell(r.tarihStr, false);
+cell(formatNumber(r[prefix + "TotalSales"]));
+cell(formatNumber(r[prefix + "Net"]));
+cell(formatNumber(r[prefix + "TrSales"]));
+cell(formatNumber(r[prefix + "EuSales"]));
+cell(formatNumber(r[prefix + "RefundCount"]));
+const rate = r[prefix + "RefundRate"];
+cell(
+  rate === null || isNaN(rate)
+  ? "-"
+  : rate.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " %"
+);
+cell(formatNumber(r[prefix + "StockQty"]));
+cell(formatCurrency(r[prefix + "StockValue"]));
+
+tableBody.appendChild(tr);
+});
+}
+</script>
+</body>
+</html>
